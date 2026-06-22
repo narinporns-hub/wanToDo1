@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MWA - ระบบสร้าง QR Code ฟรี</title>
+    
+    <!-- ดึงฟอนต์ Prompt และคลังรหัส QR Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f4f7fa; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 40px 30px;
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(164, 183, 209, 0.2); 
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* ป้ายชื่อหน่วยงาน MWA สไตล์มินิมอล */
+        .agency-badge {
+            display: inline-block;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        
+        h2 { 
+            color: #1e3a8a; 
+            margin: 0 0 8px 0; 
+            font-weight: 600;
+            font-size: 22px;
+        }
+        p { 
+            color: #64748b; 
+            font-size: 14px; 
+            margin: 0 0 28px 0; 
+            font-weight: 300;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            font-family: 'Prompt', sans-serif;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+        input[type="text"]:focus { 
+            border-color: #3b82f6; 
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            font-family: 'Prompt', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-generate { 
+            background-color: #2563eb; 
+            color: white; 
+        }
+        .btn-generate:hover { 
+            background-color: #1d4ed8; 
+        }
+        
+        .btn-download { 
+            background-color: #e0f2fe; 
+            color: #0369a1; 
+            margin-top: 20px;
+            display: none; 
+        }
+        .btn-download:hover { 
+            background-color: #bae6fd; 
+        }
+        
+        #qrcode-output {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+        #qrcode-output img {
+            padding: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- แสดงชื่อหน่วยงาน -->
+    <div class="agency-badge">MWA</div>
+    
+    <h2>ระบบสร้าง QR Code</h2>
+    <p>สำหรับใช้งานภายในหน่วยงาน (ไม่มีโฆษณา)</p>
+    
+    <div class="input-group">
+        <input type="text" id="url-input" placeholder="วางลิงก์ URL ที่นี่...">
+    </div>
+    <button class="btn-generate" onclick="makeQR()">สร้างรหัส QR</button>
+    
+    <!-- พื้นที่แสดง QR Code -->
+    <div id="qrcode-output"></div>
+    
+    <!-- ปุ่มดาวน์โหลดรูปภาพ -->
+    <button id="download-btn" class="btn-download" onclick="downloadQR()">📥 ดาวน์โหลดไฟล์ภาพ</button>
+</div>
+
+<script>
+    let qrContainer = document.getElementById("qrcode-output");
+    let downloadBtn = document.getElementById("download-btn");
+
+    function makeQR() {
+        let urlText = document.getElementById("url-input").value.trim();
+        
+        if (urlText === "") {
+            alert("กรุณากรอกลิงก์ URL ก่อนครับ");
+            return;
+        }
+        
+        qrContainer.innerHTML = "";
+        
+        new QRCode(qrContainer, {
+            text: urlText,
+            width: 200,
+            height: 200,
+            colorDark : "#0f172a", 
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+        
+        downloadBtn.style.display = "block";
+    }
+
+    function downloadQR() {
+        let canvas = qrContainer.querySelector("canvas");
+        if (canvas) {
+            let image = canvas.toDataURL("image/png");
+            let link = document.createElement("a");
+            link.href = image;
+            link.download = "qrcode_mwa.png"; // ปรับชื่อไฟล์ให้เข้ากับหน่วยงาน
+            link.click();
+        } else {
+            alert("ไม่สามารถดาวน์โหลดได้ กรุณาลองใหม่อีกครั้ง");
+        }
+    }
+</script>
+
+</body>
+</html>
